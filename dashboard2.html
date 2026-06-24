@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>해양수산 정책 KPI 대시보드</title>
+<style>
+:root{--bg:#eef2f6;--paper:#fff;--ink:#202733;--muted:#667085;--line:#d7dee8;--navy:#18324a;--blue:#2563eb;--red:#d14d55;--green:#159267;--amber:#c58a1d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Malgun Gothic",Arial,sans-serif}
+.wrap{max-width:1360px;margin:0 auto;padding:26px 30px}
+.header{display:grid;grid-template-columns:1fr 260px;gap:26px;align-items:end;padding:24px 26px;background:var(--navy);color:white;border-radius:8px 8px 0 0}
+.eyebrow{margin:0 0 9px;color:#9ed2ff;font-size:13px;font-weight:800}h1{margin:0;font-size:34px}.summary{margin:11px 0 0;color:#d8e9fb}
+.meta{border:1px solid rgba(255,255,255,.32);border-radius:8px;padding:16px;text-align:right}.meta span,.meta small{display:block;color:#c7d7e8;font-size:12px}.meta strong{display:block;margin:7px 0;font-size:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);background:white;border:1px solid var(--line);border-top:0}.kpi{min-height:120px;padding:19px 20px;border-right:1px solid var(--line)}.kpi:last-child{border-right:0}.kpi b{display:block;margin-top:12px;color:var(--navy);font-size:31px}.kpi span{color:var(--muted);font-size:13px;font-weight:800}.kpi small{display:block;margin-top:9px;color:var(--muted)}
+.band{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;padding:14px 0}.band>div{padding:15px 18px;background:#fffdf7;border:1px solid #e1d5bd;border-left:6px solid var(--amber);border-radius:6px}.band span{display:block;margin-bottom:8px;color:var(--muted);font-size:12px;font-weight:800}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}.panel{background:white;border:1px solid var(--line);border-radius:8px;padding:17px 18px;min-height:300px}.trend{min-height:360px}.head{display:flex;justify-content:space-between;gap:16px;margin-bottom:13px}h2{margin:0;color:var(--navy);font-size:18px}.head p{margin:5px 0 0;color:var(--muted);font-size:12px}
+.legend{display:flex;gap:12px;color:var(--muted);font-size:12px;font-weight:800}.legend span:before{content:"";display:inline-block;width:18px;height:4px;margin-right:5px;border-radius:99px;vertical-align:middle}.y2024:before{background:var(--blue)}.y2025:before{background:var(--red)}
+svg{width:100%;height:auto;display:block}.axis{stroke:#475467;stroke-width:1.2}.chart-grid{stroke:#e6ebf2}.axis-label{fill:var(--muted);font-size:12px;font-family:Arial}
+.rank{display:grid;gap:13px}.rank-row{display:grid;grid-template-columns:34px 88px 1fr 82px;gap:10px;align-items:center}.no{color:var(--amber);font-weight:900}.port{font-weight:800}.bar{height:15px;background:#e9eef4;border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;background:var(--green)}.val{text-align:right;color:var(--muted);font-size:12px;font-weight:800}
+.memo{display:grid;gap:11px;margin:0;padding:0;list-style:none}.memo li{padding:12px 13px;background:#f6f9fc;border-left:5px solid var(--blue);line-height:1.45}.memo strong{color:var(--navy)}
+@media(max-width:900px){.header,.band,.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.meta{text-align:left}}@media(max-width:560px){.wrap{padding:14px}.kpis{grid-template-columns:1fr}.kpi{border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="header">
+    <div>
+      <p class="eyebrow">Ministry of Oceans and Fisheries</p>
+      <h1>해양수산 정책 KPI 대시보드</h1>
+      <p class="summary">어획량, 수출액, 만족도, 안전 리스크를 한 장에서 점검하는 정책 보고 화면</p>
+    </div>
+    <div class="meta"><span>분석기간</span><strong id="period"></strong><small id="records"></small></div>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="band">
+    <div><span>핵심 판단</span><strong id="mainFinding"></strong></div>
+    <div><span>관리 포인트</span><strong id="riskFinding"></strong></div>
+  </section>
+
+  <section class="grid">
+    <article class="panel trend">
+      <div class="head"><div><h2>월별 수출액 추이</h2><p>2024년과 2025년 월별 export_value_usd 합계 비교</p></div><div class="legend"><span class="y2024">2024</span><span class="y2025">2025</span></div></div>
+      <div id="monthly"></div>
+    </article>
+    <article class="panel">
+      <div class="head"><div><h2>항만별 위판금액 TOP 5</h2><p>port_ko 기준 landing_value_usd 합계</p></div></div>
+      <div class="rank" id="ports"></div>
+    </article>
+    <article class="panel">
+      <div class="head"><div><h2>기상위험도별 사고 건수</h2><p>weather_risk_level 기준 safety_incident_count 비교</p></div></div>
+      <div id="risk"></div>
+    </article>
+    <article class="panel">
+      <div class="head"><div><h2>보고 메모</h2><p>의사결정자가 빠르게 확인할 요약</p></div></div>
+      <ul class="memo" id="memo"></ul>
+    </article>
+  </section>
+</main>
+
+<script>
+const data={
+ period:{start:"2024-01-03",end:"2025-12-28",records:300},
+ kpis:[
+  ["총 어획량","912.36","tons"],["총 수출액","$1,319,524","export_value_usd"],
+  ["평균 만족도","75.6","100점 기준"],["총 안전사고","141","safety_incident_count"]
+ ],
+ monthly:{2024:[50952,43649,66201,49830,53460,50691,65898,73675,59014,50639,56582,43474],2025:[34910,47598,58793,60736,68591,75992,54657,57325,53006,60214,43860,39777]},
+ ports:[["앵커리지",501792],["홋카이도",390339],["시애틀",382311],["보스턴",380366],["샌디에이고",322047]],
+ risk:[["Low","낮음",38,.4,"var(--green)"],["Medium","보통",79,.462,"var(--amber)"],["High","높음",24,.706,"var(--red)"]]
+};
+const fmt=n=>Number(n).toLocaleString("en-US");
+document.querySelector("#period").textContent=`${data.period.start} ~ ${data.period.end}`;
+document.querySelector("#records").textContent=`총 ${fmt(data.period.records)}건`;
+document.querySelector("#kpis").innerHTML=data.kpis.map(x=>`<div class="kpi"><span>${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small></div>`).join("");
+
+const max24=Math.max(...data.monthly[2024]),max25=Math.max(...data.monthly[2025]);
+const m24=data.monthly[2024].indexOf(max24)+1,m25=data.monthly[2025].indexOf(max25)+1;
+document.querySelector("#mainFinding").textContent=`수출 피크는 2024년 ${m24}월 ${fmt(max24)} USD, 2025년 ${m25}월 ${fmt(max25)} USD이며, 위판금액 1위 항만은 ${data.ports[0][0]}입니다.`;
+document.querySelector("#riskFinding").textContent=`사고 총건수는 Medium 79건이 가장 많고, 평균 사고 건수는 High 0.71건으로 가장 높습니다.`;
+document.querySelector("#memo").innerHTML=[
+ `<strong>수출:</strong> 2025년 6월이 ${fmt(max25)} USD로 전체 월별 최고치입니다.`,
+ `<strong>항만:</strong> 앵커리지 위판금액은 ${fmt(data.ports[0][1])} USD로 1위입니다.`,
+ `<strong>안전:</strong> Medium은 총 사고가 많고, High는 평균 사고 건수가 가장 높습니다.`
+].map(x=>`<li>${x}</li>`).join("");
+
+function lineChart(){
+ const w=780,h=315,m={l:62,r:28,t:22,b:42},pw=w-m.l-m.r,ph=h-m.t-m.b;
+ const all=[...data.monthly[2024],...data.monthly[2025]],max=Math.max(...all)*1.12;
+ const x=i=>m.l+i/11*pw,y=v=>m.t+ph-v/max*ph;
+ const grid=Array.from({length:5},(_,i)=>{const v=max*i/4,yy=y(v);return `<line class="chart-grid" x1="${m.l}" y1="${yy}" x2="${w-m.r}" y2="${yy}"/><text class="axis-label" x="${m.l-8}" y="${yy+4}" text-anchor="end">${Math.round(v/1000)}k</text>`}).join("");
+ const months=Array.from({length:12},(_,i)=>`<text class="axis-label" x="${x(i)}" y="${h-14}" text-anchor="middle">${i+1}</text>`).join("");
+ const series=[[2024,"var(--blue)"],[2025,"var(--red)"]].map(([yr,c])=>{
+  const pts=data.monthly[yr].map((v,i)=>`${x(i)},${y(v)}`).join(" ");
+  const dots=data.monthly[yr].map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="${v===Math.max(...data.monthly[yr])?5:3.8}" fill="${c}"><title>${yr}년 ${i+1}월 ${fmt(v)} USD</title></circle>`).join("");
+  return `<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>${dots}`;
+ }).join("");
+ return `<svg viewBox="0 0 ${w} ${h}">${grid}${months}${series}<line class="axis" x1="${m.l}" y1="${m.t+ph}" x2="${w-m.r}" y2="${m.t+ph}"/><line class="axis" x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${m.t+ph}"/></svg>`;
+}
+document.querySelector("#monthly").innerHTML=lineChart();
+
+const portMax=Math.max(...data.ports.map(p=>p[1]));
+document.querySelector("#ports").innerHTML=data.ports.map((p,i)=>`<div class="rank-row"><div class="no">${i+1}</div><div class="port">${p[0]}</div><div class="bar"><span style="width:${p[1]/portMax*100}%"></span></div><div class="val">${fmt(p[1])}</div></div>`).join("");
+
+function riskChart(){
+ const w=520,h=260,m={l:48,r:24,t:20,b:42},pw=w-m.l-m.r,ph=h-m.t-m.b,max=Math.max(...data.risk.map(r=>r[2])),slot=pw/data.risk.length,bw=78;
+ const grid=Array.from({length:5},(_,i)=>{const v=max*i/4,yy=m.t+ph-v/max*ph;return `<line class="chart-grid" x1="${m.l}" y1="${yy}" x2="${w-m.r}" y2="${yy}"/><text class="axis-label" x="${m.l-8}" y="${yy+4}" text-anchor="end">${Math.round(v)}</text>`}).join("");
+ const bars=data.risk.map((r,i)=>{const x=m.l+i*slot+(slot-bw)/2,bh=r[2]/max*ph,y=m.t+ph-bh;return `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="5" fill="${r[4]}"><title>${r[0]}: 총 ${r[2]}건, 평균 ${r[3].toFixed(2)}건</title></rect><text x="${x+bw/2}" y="${y-9}" text-anchor="middle" style="font-size:28px;font-weight:900;fill:var(--navy)">${r[2]}</text><text x="${x+bw/2}" y="${h-15}" text-anchor="middle" style="font-size:14px;font-weight:800">${r[1]}</text>`}).join("");
+ return `<svg viewBox="0 0 ${w} ${h}">${grid}${bars}<line class="axis" x1="${m.l}" y1="${m.t+ph}" x2="${w-m.r}" y2="${m.t+ph}"/></svg>`;
+}
+document.querySelector("#risk").innerHTML=riskChart();
+</script>
+</body>
+</html>
